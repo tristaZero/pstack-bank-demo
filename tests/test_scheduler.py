@@ -27,3 +27,14 @@ def test_running_twice_for_same_day_does_nothing(bank):
     scheduler.run(bank, date(2026, 3, 1))
     scheduler.run(bank, date(2026, 3, 1))
     assert bank.get("SAV-1").accrued_interest == Decimal("0.30")
+
+
+def test_catch_up_after_outage(bank):
+    bank.transfer("CHK-1", "SAV-1", date(2026, 3, 1), Decimal("3650.00"))
+    scheduler = NightlyScheduler()
+    scheduler.run(bank, date(2026, 3, 1))
+    scheduler.run(bank, date(2026, 3, 2))
+    # job down on the 3rd and 4th
+    scheduler.run(bank, date(2026, 3, 5))
+    assert scheduler.log[-1] == "2026-03-05 nightly ok (caught up 3 days)"
+    assert bank.get("SAV-1").accrued_interest > Decimal("0.60")

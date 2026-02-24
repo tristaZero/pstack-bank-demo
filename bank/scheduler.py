@@ -22,10 +22,25 @@ class NightlyScheduler:
     def run(self, bank: Bank, today: date) -> None:
         if self.last_run is not None and today <= self.last_run:
             return  # already ran for this day
-        accrue_day(bank, today)
-        self.log.append(f"{today} nightly ok")
+        if self.last_run is None or today == self.last_run + ONE_DAY:
+            accrue_day(bank, today)
+            self.log.append(f"{today} nightly ok")
+        else:
+            # The job was down for one or more nights. Catch up every missed day
+            # so customers still earn interest for the whole outage.
+            missed = (today - self.last_run).days
+            for day in _days_between(self.last_run, today):
+                accrue_day(bank, day)
+            self.log.append(f"{today} nightly ok (caught up {missed} days)")
         if is_month_end(today):
             post_monthly_interest(bank, today)
             charge_monthly_fees(bank, today)
             self.log.append(f"{today} month-end: interest posted, fees charged")
         self.last_run = today
+
+
+def _days_between(start: date, end: date):
+    day = start
+    while day <= end:
+        yield day
+        day += ONE_DAY
