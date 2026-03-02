@@ -10,3 +10,8 @@ def test_to_cents_rounds_to_two_places():
 
 def test_parse_money():
     assert parse_money("12.5") == Decimal("12.50")
+
+
+def test_bankers_rounding_on_exact_halves():
+    assert to_cents(Decimal("0.125")) == Decimal("0.12")
+    assert to_cents(Decimal("0.135")) == Decimal("0.14")
