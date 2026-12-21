@@ -91,8 +91,9 @@ second bug. In Paper B, the swarm skill demands PASS/ISSUES/BLOCKED with evidenc
 which gave more tests and fully traceable verdicts. The pstack agent gets far more instructions (a
 ~1,700-word rulebook plus the skill files it reads), and that is by design.
 
-pstack trades cost for discipline: it didn't produce better answers, but it worked like a careful senior
-engineer and left evidence others can trace. See [Takeaways](../README.md#takeaways) and the
-[write-up](https://tristazero.github.io/blog/pstack-put-to-the-test/) for when to use which.
+- **Plain:** better or equal results, and usually cheaper.
+- **pstack:** a consistently more disciplined process, with test-first in Paper A and auditable verdicts in
+  Paper B.
+- Its extra evidence depends on which skill drives the work.
 
 These are single runs (Paper B) and three runs per side (Paper A), so treat them as a demo, not a benchmark.

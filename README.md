@@ -1,123 +1,19 @@
 # pstack bank demo
 
-Can a folder of `SKILL.md` files give a coding agent a senior engineer's mindset? This repo puts
-[pstack](https://github.com/cursor/plugins/tree/main/pstack) to the test: a plain Claude Code agent and the
-same agent with pstack take the same exam on a small, made-up bank backend with planted bugs.
+A pstack demo project: two reproducible exams that compare a plain Claude Code agent with one running the
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin, on a small banking backend with
+planted bugs.
 
 📝 **Write-up:** [Can SKILL.md Give Your Coding Agent a Senior Engineer's Mindset? I Put pstack to the Test](https://tristazero.github.io/blog/pstack-put-to-the-test/)
 
-**Short version:** the plain agent scored as well as or better than pstack on both papers, and cost less.
-pstack followed its process every single time: tests written first, and verdicts anyone can trace.
-
-## What pstack is
-
-A coding agent such as Claude Code or Cursor is two things: a model and a harness around it. pstack is a
-plugin that lives in the harness. Under the hood it's a folder of markdown files that tells the agent how a
-senior engineer works: **reproduce first, prove the cause, test first, verify.**
-
-<p align="center"><img src="docs/img/fig1-coding-agent-layers.png" alt="pstack shapes how the agent works, not what it builds" width="655"></p>
-
-| Part | What it is | Count |
+| Paper | Task | Result |
 |---|---|---|
-| Rulebook | The entry skill `poteto-mode/SKILL.md`: rules, when to ask, the list of playbooks (about 1,700 words) | 1 |
-| Playbook | A step plan for one kind of task, such as a bug fix or a feature | 22 |
-| Principle | A short engineering rule, such as "fix root causes" or "attack the premise" | 24 |
-| Technique | A reusable method, such as `tdd` (test first) or `why` (read the git history) | ~35 |
-| Worker brief | The rules that every helper agent reads first | 1 |
-| Adapter | Maps Cursor names to Claude Code names | 1 |
-| Scripts | Small tools, such as a PR watcher | 3 |
+| **A · Hard bug** | Fix the finance issue: March savings interest doesn't match the rate sheet. A second bug is hidden. 3 runs per side. | Both fixed the finance issue. Plain found the hidden bug 3/3 times, pstack 1/3. pstack wrote the failing test first 3/3 times. [Details](results/paper-a.md) |
+| **B · Pre-release check** | A lead and 3 helpers review 20 changes (10 planted bugs, 3 decoys) and decide SHIP or BLOCK. Plain swarm vs. `/pstack:swarm`. | Plain 20/20, pstack 19/20, both 10/10 on bugs. pstack's verdicts were fully traceable, at ~1.3× the cost. [Details](results/paper-b.md) |
 
-<p align="center"><img src="docs/img/fig3-pstack-parts.png" alt="pstack's parts and how they connect" width="390"></p>
-
-A **skill** is a `SKILL.md` file. The rulebook, principles and techniques are all skills. Playbooks are
-plain step lists inside the rulebook's folder, so only the rulebook opens them. None of this is enforced by
-hooks: the model reads the text and follows it.
-
-**How a task runs.** pstack only kicks in when you type its command. The rulebook matches your task to one
-of 22 playbooks (understand, fix, build, ship, long runs), and the agent works through its steps. The
-bug-fix playbook, for example, says: reproduce, binary-search the cause, plan, commit the failing test
-before the fix, verify, open a PR, and "the smallest change the evidence justifies ships, nothing more".
-
-<p align="center"><img src="docs/img/fig5-how-a-task-runs.png" alt="How a task runs: one command, then the playbook steps loop until done" width="376"></p>
-
-> **Juniors to seniors? Habits yes, project judgment no.** pstack writes down how seniors work and adds a
-> few general thinking prompts, such as "attack the premise" and "model the domain". It can't know your
-> project's logic: what the business rules are, or which edge cases matter.
-
-## The exam
-
-<p align="center"><img src="docs/img/fig6-exam-roles.png" alt="Exam roles: one exam, two test takers, one examiner" width="375"></p>
-
-Both test takers run the same model with the same tools and the same task text. The only difference is
-pstack: its command at the start of the prompt and its files on disk. Each test taker sees only its own
-copy of the exam; the answers stay hidden.
-
-| | Paper A · Hard bug | Paper B · Pre-release check |
-|---|---|---|
-| Question | March savings interest overpaid (5,725.78 vs. 5,557.27). Find the cause, fix it. | 20 changes with tickets: SHIP, BLOCK or UNVERIFIED each? |
-| Traps | Rounding is a false lead; the real cause is the nightly job's outage catch-up. Plus a hidden month-end bug. | 10 planted bugs their own tests miss; 3 correct changes that look risky (decoys). |
-| Test takers | Plain agent vs. `/pstack:poteto-mode`. 3 runs each. | Plain swarm vs. `/pstack:swarm`, each a lead + 3 helpers. 1 run each. |
-| Examiner | Replays March, tests the hidden bug, checks for a failing test committed first. | A hidden test per change; each planted bug has a reference fix that passes it. |
-
-## Results
-
-**Paper A · one hard bug** ([details](results/paper-a.md))
-
-| Measure | Plain | pstack |
-|---|:-:|:-:|
-| Finance figures right (20/20 accounts) | 3/3 | 3/3 |
-| Rounding lead rejected | 3/3 | 3/3 |
-| Hidden month-end bug found | **3/3** | 1/3 |
-| Hidden month-end bug fixed | **2/3** | 0/3 |
-| Failing test committed before the fix | 0/3 | **3/3** |
-| New tests per run (average) | **2.3** | 0.7 |
-| Time per run (average) | 163 s | **150 s** |
-| Cost per run at list price (average) | **$0.82** | $0.90 |
-| Tool calls per run (average) | **25** | 35 |
-
-**Paper B · pre-release check** ([details](results/paper-b.md))
-
-| Measure | Plain | pstack |
-|---|:-:|:-:|
-| Correct verdicts | **20/20** | 19/20 |
-| Planted bugs caught | 10/10 | 10/10 |
-| Decoys passed | 3/3 | 3/3 |
-| Correct changes blocked | **0** | 1 |
-| Verdicts that name the commit checked | 0/20 | **20/20** |
-| Re-runnable checks left behind | 0 | **178 assertions in 25 test files** |
-| Wall time | **4.5 min** | 5.9 min |
-| Cost at list price | **$2.70** | $3.60 |
-| New tokens (cache re-reads excluded) | **~236k** | ~297k |
-
-**What the exam showed**
-
-| | Plain agent | pstack agent |
-|---|---|---|
-| Exam results | **Better or equal.** A: found the hidden bug 3/3, fixed it 2/3. B: 20/20. | **Fewer found and fixed in A; equal in B.** A: found it 1/3, fixed it 0/3. B: 19/20, one false alarm. |
-| Cost and time | **Usually cheaper.** | **Costs more:** ~10% in A (but ~8% faster), +33% cost and +30% time in B. |
-| Process | **Follows the model's own habits.** Fixed and tested in one commit. | **More disciplined.** Failing test first in 3/3 runs; swarm briefs with a done rule and exact commit IDs. |
-| What drives the work | **The model itself.** Thorough alone, but only as rigorous as its own brief when it delegates. | **The active skill.** The bug-fix playbook keeps changes small; the swarm skill demands proof. |
-| Instructions | The task text only | **More, by design:** a ~1,700-word rulebook and 7–9 skill files per run. |
-
-## Takeaways
-
-pstack trades cost for discipline. In this test it made the agent work like a careful senior engineer,
-writing tests first and leaving evidence others can trace, at 10–33% more cost. It did not produce better
-answers, and that is by design: pstack encodes how to work, not what to build. On a cutting-edge model the
-plain agent already does well, so pstack has little room to shine; on a smaller model its guardrails may
-matter more.
-
-- **Use a plain agent** when you want the best answer at the lowest cost.
-- **Use pstack** when the process itself matters: tests written first, small diffs that are easy to review,
-  or reviews someone else needs to audit.
-- **Use pstack for a team with junior developers or non-developers** who could use senior engineering
-  guardrails on every task.
-- **Don't expect pstack to design your product.** Business rules, domain edge cases and feature design still
-  come from people who know the project.
-
-**Limits:** few runs (3 per side in Paper A, 1 in Paper B) on one ~340-line made-up codebase; one
-cutting-edge Claude model; one pstack version (v0.15.51) and one cloud environment, run on 18–20 December
-2026. Treat it as a demo, not a benchmark.
+**In short:** the plain agent scored better or equal, and was usually cheaper. pstack followed a more
+disciplined process: test-first in Paper A, auditable verdicts in Paper B. Its extra evidence depends on
+which pstack skill drives the work.
 
 ## Layout
 
