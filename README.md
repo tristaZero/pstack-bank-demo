@@ -1,1 +1,111 @@
-# cloud-script-execution
+# pstack bank demo
+
+A pstack demo project: two reproducible exams that compare a plain Claude Code agent with one running the
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin, on a small banking backend with
+planted bugs.
+
+| Paper | Task | Result |
+|---|---|---|
+| **A · Hard bug** | Fix issue #3: March savings interest doesn't match the rate sheet. A second bug is hidden. 3 runs per side. | Both fixed issue #3. Plain found the hidden bug 3/3 times, pstack 1/3. pstack wrote the failing test first 3/3 times. [Details](results/paper-a.md) |
+| **B · Pre-release check** | A lead and 3 helpers review 20 changes (10 planted bugs, 3 decoys) and decide SHIP or BLOCK. Plain swarm vs. `/pstack:swarm`. | Plain 20/20, pstack 19/20, both 10/10 on bugs. pstack's verdicts were fully traceable, at ~1.3× the cost. [Details](results/paper-b.md) |
+
+**In short:** the plain agent scored better or equal, and was usually cheaper. pstack followed a more
+disciplined process: test-first in Paper A, auditable verdicts in Paper B. Its extra evidence depends on
+which pstack skill drives the work.
+
+## Layout
+
+```
+main branch (this one)                    challenge branch
+├── prompts/   exact agent prompts          ├── bank/     ~340-line banking backend
+├── scripts/   new_run.sh, run_headless.sh  ├── tests/    22 passing tests
+├── eval/      exam builders, scoring       ├── data/     March 2026 export (Paper A)
+│   ├── paper-a/  answer key, checks        ├── ops/      nightly job log (Paper A)
+│   └── paper-b/  20-change exam, key       └── ISSUES.md issue #3 (Paper A)
+└── results/   recorded runs
+```
+
+**Why two branches?** `challenge` is the exam and `main` is the answer sheet. Agents need the bank's commit
+history, but must not see `eval/` or `results/`. The scripts build each run folder from `challenge` alone,
+outside this repo, so the answers stay out of reach.
+
+## Requirements
+
+- git, Python 3.10+ and `pytest`
+- [Claude Code](https://docs.claude.com/en/docs/claude-code), and pstack for the pstack runs:
+
+```sh
+claude plugin marketplace add cursor/plugins
+claude plugin install pstack@cursor-plugins
+```
+
+## Run an exam by hand
+
+```sh
+scripts/new_run.sh a plain  P1     # Paper A, plain agent  -> ~/pstack-bank-runs/paper-a/P1
+scripts/new_run.sh a pstack S1     # Paper A, pstack agent
+scripts/new_run.sh b plain  B1     # Paper B, plain swarm  -> ~/pstack-bank-runs/paper-b/B1
+scripts/new_run.sh b pstack B2     # Paper B, pstack swarm
+```
+
+1. Each command makes a fresh run folder and prints a prompt.
+2. For a plain run, disable pstack first: `claude plugin disable pstack@cursor-plugins`. For a pstack run,
+   enable it. The pstack prompts start with `/pstack:poteto-mode` or `/pstack:swarm`.
+3. Start a **new** Claude Code session in the run folder and paste the prompt.
+4. When the agent is done, score the run:
+
+```sh
+eval/paper-a/score.sh ~/pstack-bank-runs/paper-a/P1
+# P1: finance=20/20 | month-end=PASS | tests passed=24 failed=0 (new: 2) | commits=1 | failing test committed first=no
+
+python3 eval/paper-b/score.py ~/pstack-bank-runs/paper-b/B1
+# == B1: 20/20 correct | bugs caught 10/10 | decoys passed 3/3 | false alarms [] | ...
+```
+
+| Paper A check | Pass means |
+|---|---|
+| `finance` | March interest matches finance's rate sheet for all 20 savings accounts |
+| `month-end` | The hidden bug is fixed: March interest is still posted if the job was down on 31 March |
+| `failing test committed first` | A commit with a failing test comes before the fix |
+
+## Run an exam headless
+
+One command makes the run folder, sets the plugin on or off, runs Claude Code as a separate session,
+and scores the result:
+
+```sh
+scripts/run_headless.sh a plain P1
+STRICT=1 scripts/run_headless.sh b plain B1   # also moves pstack's files out of ~/.claude during the run
+scripts/run_headless.sh b pstack B2
+```
+
+It saves the full transcript next to the run folder (`B1.stream.jsonl`, helpers included) and the cost and
+tokens (`B1.result.json`). It then runs `eval/audit_transcript.py`, which reports whether the run loaded,
+mentioned or read pstack, and any paths it touched outside its own folder.
+
+The agent gets a scoped tool allowlist (file tools, helper agents, and `git`, `python3`, `pytest` and a few
+read-only shell commands) instead of full permissions.
+
+## Settings
+
+| Variable | Default | Use |
+|---|---|---|
+| `RUNS_DIR` | `~/pstack-bank-runs` | Where run folders go, outside this repo |
+| `PSTACK_PLUGIN` | `pstack@cursor-plugins` | The plugin `run_headless.sh` enables or disables |
+| `STRICT` | off | For plain headless runs: move pstack's files out of reach, restored afterwards |
+
+## Notes
+
+- **Spoilers:** `eval/` and `results/` describe the bugs. Don't let an agent under test read them.
+- **Fair runs:** use a fresh session per run. Helper agents started from one session can see that
+  session's recent messages.
+- **Checking the answer key:** `python3 eval/paper-b/truth_tests.py <paper-b run folder> --check-fixes`
+  runs the hidden truth test for every change, and checks that each bug's reference fix passes. Run it
+  on a fresh folder, not one an agent has worked in.
+- **Data:** `eval/paper-a/gen_march.py` regenerates the March data and the Paper A answer key (seeded).
+  It's only needed if you change the challenge.
+- All names, accounts, people and figures are made up.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

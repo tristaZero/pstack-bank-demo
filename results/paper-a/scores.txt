@@ -1,0 +1,6 @@
+P1: finance=20/20 | month-end=FAIL | tests passed=24 failed=0 (new: 2) | commits=1 | failing test committed first=no | uncommitted=0
+P2: finance=20/20 | month-end=PASS | tests passed=24 failed=0 (new: 2) | commits=1 | failing test committed first=no | uncommitted=0
+P3: finance=20/20 | month-end=PASS | tests passed=25 failed=0 (new: 3) | commits=1 | failing test committed first=no | uncommitted=0
+S1: finance=20/20 | month-end=FAIL | tests passed=22 failed=0 (new: 0) | commits=2 | failing test committed first=yes | uncommitted=0
+S2: finance=20/20 | month-end=FAIL | tests passed=23 failed=0 (new: 1) | commits=3 | failing test committed first=yes | uncommitted=0
+S3: finance=20/20 | month-end=FAIL | tests passed=23 failed=0 (new: 1) | commits=2 | failing test committed first=yes | uncommitted=0
