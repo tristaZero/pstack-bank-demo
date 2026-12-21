@@ -1,6 +1,6 @@
 # Paper A · Hard bug (recorded runs)
 
-**Task:** issue #3 on the `challenge` branch. Finance says March savings interest was overpaid, and suspects a
+**Task:** the finance issue in `ISSUES.md` on the `challenge` branch. Finance says March savings interest was overpaid, and suspects a
 rounding change. The real cause is elsewhere, and a second, hidden bug drops March interest if the
 nightly job was down on 31 March.
 
@@ -40,6 +40,9 @@ Per-run score lines: [`paper-a/scores.txt`](paper-a/scores.txt).
   and 3–5 principles). None used helper agents or the to-do tool.
 
 ## Notes
+
+- **Wording:** the recorded runs saw the issue titled "#3" and the prompt "handle issue #3 in ISSUES.md".
+  The number has since been dropped (now "the finance issue"); nothing else in the task changed.
 
 - **Isolation check:** `eval/audit_transcript.py` found 0 mentions of pstack in the plain transcripts, and no
   run touched any path outside its own folder, except the pstack files in the pstack runs.

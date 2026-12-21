@@ -6,7 +6,7 @@ planted bugs.
 
 | Paper | Task | Result |
 |---|---|---|
-| **A · Hard bug** | Fix issue #3: March savings interest doesn't match the rate sheet. A second bug is hidden. 3 runs per side. | Both fixed issue #3. Plain found the hidden bug 3/3 times, pstack 1/3. pstack wrote the failing test first 3/3 times. [Details](results/paper-a.md) |
+| **A · Hard bug** | Fix the finance issue: March savings interest doesn't match the rate sheet. A second bug is hidden. 3 runs per side. | Both fixed the finance issue. Plain found the hidden bug 3/3 times, pstack 1/3. pstack wrote the failing test first 3/3 times. [Details](results/paper-a.md) |
 | **B · Pre-release check** | A lead and 3 helpers review 20 changes (10 planted bugs, 3 decoys) and decide SHIP or BLOCK. Plain swarm vs. `/pstack:swarm`. | Plain 20/20, pstack 19/20, both 10/10 on bugs. pstack's verdicts were fully traceable, at ~1.3× the cost. [Details](results/paper-b.md) |
 
 **In short:** the plain agent scored better or equal, and was usually cheaper. pstack followed a more
@@ -21,7 +21,7 @@ main branch (this one)                    challenge branch
 ├── scripts/   new_run.sh, run_headless.sh  ├── tests/    22 passing tests
 ├── eval/      exam builders, scoring       ├── data/     March 2026 export (Paper A)
 │   ├── paper-a/  answer key, checks        ├── ops/      nightly job log (Paper A)
-│   └── paper-b/  20-change exam, key       └── ISSUES.md issue #3 (Paper A)
+│   └── paper-b/  20-change exam, key       └── ISSUES.md the finance issue (Paper A)
 └── results/   recorded runs
 ```
 
