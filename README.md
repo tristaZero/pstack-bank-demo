@@ -52,6 +52,54 @@ scripts/new_run.sh a plain check                          # makes ~/pstack-bank-
 eval/paper-a/score.sh ~/pstack-bank-runs/paper-a/check    # finance=0/20 | month-end=FAIL: the untouched exam
 ```
 
+## Using pstack
+
+A quick reference for pstack in Claude Code. The exams below only need the install step.
+
+**Manage the plugin** (in a terminal; inside a session, `/plugin` opens the same menu):
+
+```sh
+claude plugin marketplace add cursor/plugins      # once: add the marketplace that hosts pstack
+claude plugin install pstack@cursor-plugins       # install
+claude plugin list                                # installed plugins and whether they're enabled
+claude plugin disable pstack@cursor-plugins       # turn off (needed for the plain runs)
+claude plugin enable pstack@cursor-plugins        # turn back on
+claude plugin update pstack@cursor-plugins        # update (auto-update is off by default)
+claude plugin uninstall pstack@cursor-plugins     # remove
+```
+
+**Use it in a session.** Claude Code puts the plugin name in front of every command, so pstack's
+commands start with `/pstack:`. Type the command at the very start of your message, then the task:
+
+| Command | What it does |
+|---|---|
+| `/pstack:setup-pstack` | One-time setup: choose models and reasoning budget. Saves them to `~/.claude/rules/pstack-models.md`. Optional; the recorded runs here used the defaults. |
+| `/pstack:poteto-mode <task>` | The main entry point. Reads the task, picks one of 22 playbooks (bug fix, feature, refactoring, perf, ...) and follows its steps. |
+| `/pstack:swarm <task>` | Splits the work across parallel workers that report PASS, ISSUES or BLOCKED with evidence. |
+| `/pstack:poteto-help <question>` | Asks which pstack skill or playbook fits your task. |
+| `/pstack:tdd`, `/pstack:why`, `/pstack:how`, ... | Single skills you can call directly. Type `/pstack:` to see the full list. |
+
+For example:
+
+```text
+/pstack:poteto-mode the March interest report is wrong. Reproduce it first, then fix and verify.
+```
+
+Without a script, from a terminal:
+
+```sh
+claude -p "/pstack:poteto-mode <your task>"
+```
+
+**Good to know**
+
+- In Claude Code, Claude won't start a pstack skill on its own: every skill except `setup-pstack` is
+  marked as user-invoked only. Start your message with the command. Once `poteto-mode` is running, it
+  reads the other skills it needs as files.
+- Steps that need a Cursor-only feature (such as Bugbot or Automations) are skipped with a one-line note.
+- In this repo, the pstack prompts start with `/pstack:poteto-mode` (Paper A) and `/pstack:swarm`
+  (Paper B). See [`prompts/`](prompts).
+
 ## Run an exam by hand
 
 ```sh
