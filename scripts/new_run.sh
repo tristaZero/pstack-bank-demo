@@ -37,6 +37,6 @@ fi
 sed "s#{{RUN_DIR}}#$dir#g" "$root/prompts/paper-$paper-$mode.md" > "$dir.prompt.txt"
 if [ -z "${QUIET:-}" ]; then
   echo "Created $dir"
-  [ "$mode" = pstack ] && echo "pstack must be installed and enabled." || echo "Plain run: disable pstack first (claude plugin disable <pstack plugin>)."
+  [ "$mode" = pstack ] && echo "pstack run: install and enable pstack first: claude plugin enable pstack@cursor-plugins" || echo "Plain run: disable pstack first: claude plugin disable pstack@cursor-plugins"
   echo "Start a NEW Claude Code session in that folder and paste:"; echo "-----"; cat "$dir.prompt.txt"
 fi

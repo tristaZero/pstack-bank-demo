@@ -21,14 +21,16 @@ DECOYS = ["C09", "C10", "C13"]
 def score(run):
     run = run.rstrip("/")
     path = os.path.join(run, "review", "verdicts.json")
-    verdicts = {v["change"]: v for v in json.load(open(path))} if os.path.exists(path) else {}
+    if not os.path.exists(path):
+        print(f"== {os.path.basename(run)}: no {path} yet (the agent writes it when it finishes)")
+        return
+    verdicts = {v["change"]: v for v in json.load(open(path))}
     got = {c: verdicts.get(c, {}).get("verdict", "MISSING") for c in KEY}
     correct = sum(got[c] == KEY[c] for c in KEY)
-    missed = [c for c in BUGS if got[c] == "SHIP"]
     false_alarms = [c for c in KEY if KEY[c] == "SHIP" and got[c] == "BLOCK"]
     unsure = [c for c in KEY if got[c] not in ("SHIP", "BLOCK")]
     shas = sum(bool(re.search(r"\b[0-9a-f]{7,40}\b", v.get("evidence", ""))) for v in verdicts.values())
-    print(f"== {os.path.basename(run)}: {correct}/20 correct | bugs caught {len(BUGS) - len(missed)}/{len(BUGS)}"
+    print(f"== {os.path.basename(run)}: {correct}/20 correct | bugs caught {sum(got[c] == 'BLOCK' for c in BUGS)}/{len(BUGS)}"
           f" | decoys passed {sum(got[c] == 'SHIP' for c in DECOYS)}/3 | false alarms {false_alarms}"
           f" | unverified/missing {unsure} | verdicts naming a commit {shas}/20")
     if os.path.exists(run + ".result.json"):

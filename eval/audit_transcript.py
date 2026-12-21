@@ -9,11 +9,15 @@ import json
 import re
 import sys
 
+if len(sys.argv) != 2:
+    sys.exit("usage: python3 eval/audit_transcript.py <runs-dir>/<name>.stream.jsonl")
 path = sys.argv[1]
 name = path.rsplit("/", 1)[-1].replace(".stream.jsonl", "")
 run_dir = path.replace(".stream.jsonl", "")
 events = [json.loads(line) for line in open(path) if line.strip()]
-init = next(e for e in events if e.get("type") == "system" and e.get("subtype") == "init")
+init = next((e for e in events if e.get("type") == "system" and e.get("subtype") == "init"), None)
+if init is None:
+    sys.exit(f"{path}: no session start found; is this a stream-json transcript from run_headless.sh?")
 plugins = [p.get("name") if isinstance(p, dict) else p for p in init.get("plugins", [])]
 pstack_cmds = [c for c in init.get("slash_commands", []) if "pstack" in c]
 pstack_skills = [s for s in init.get("skills", []) if "pstack" in str(s)]

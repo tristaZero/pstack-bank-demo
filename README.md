@@ -29,14 +29,27 @@ main branch (this one)                    challenge branch
 history, but must not see `eval/` or `results/`. The scripts build each run folder from `challenge` alone,
 outside this repo, so the answers stay out of reach.
 
-## Requirements
+## Setup
 
-- git, Python 3.10+ and `pytest`
-- [Claude Code](https://docs.claude.com/en/docs/claude-code), and pstack for the pstack runs:
+You need macOS or Linux (on Windows, use WSL), git, Python 3.10+ and
+[Claude Code](https://docs.claude.com/en/docs/claude-code).
 
 ```sh
+git clone https://github.com/tristaZero/pstack-bank-demo.git
+cd pstack-bank-demo
+python3 -m pip install pytest
+
+# pstack, for the pstack runs
 claude plugin marketplace add cursor/plugins
 claude plugin install pstack@cursor-plugins
+```
+
+Quick check that everything is in place, without running an agent:
+
+```sh
+scripts/new_run.sh a plain check                          # makes ~/pstack-bank-runs/paper-a/check
+(cd ~/pstack-bank-runs/paper-a/check && python3 -m pytest -q)   # 22 passed
+eval/paper-a/score.sh ~/pstack-bank-runs/paper-a/check    # finance=0/20 | month-end=FAIL: the untouched exam
 ```
 
 ## Run an exam by hand
@@ -82,6 +95,9 @@ scripts/run_headless.sh b pstack B2
 It saves the full transcript next to the run folder (`B1.stream.jsonl`, helpers included) and the cost and
 tokens (`B1.result.json`). It then runs `eval/audit_transcript.py`, which reports whether the run loaded,
 mentioned or read pstack, and any paths it touched outside its own folder.
+
+Each run is a real Claude Code session and uses your Claude plan or API credit. In our runs, a Paper A
+run cost about $0.70–1.00 and a Paper B run about $2.70–3.60 at list price.
 
 The agent gets a scoped tool allowlist (file tools, helper agents, and `git`, `python3`, `pytest` and a few
 read-only shell commands) instead of full permissions.

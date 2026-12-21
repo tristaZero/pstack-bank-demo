@@ -19,7 +19,7 @@ QUIET=1 "$root/scripts/new_run.sh" "$paper" "$mode" "$name"
 dir=${RUNS_DIR:-$HOME/pstack-bank-runs}/paper-$paper/$name
 
 hidden=$HOME/.pstack-hidden; moved=()
-restore() { for i in "${!moved[@]}"; do mv "$hidden/$i" "${moved[$i]}"; done; rmdir "$hidden" 2>/dev/null || true; }
+restore() { [ ${#moved[@]} -gt 0 ] || return 0; for i in "${!moved[@]}"; do mv "$hidden/$i" "${moved[$i]}"; done; rmdir "$hidden" 2>/dev/null || true; }
 if [ "$mode" = plain ]; then
   claude plugin disable "$plugin" >/dev/null 2>&1 || true
   if [ -n "${STRICT:-}" ]; then
