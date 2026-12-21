@@ -71,18 +71,29 @@ claude plugin uninstall pstack@cursor-plugins     # remove
 **Use it in a session.** Claude Code puts the plugin name in front of every command, so pstack's
 commands start with `/pstack:`. Type the command at the very start of your message, then the task:
 
-| Command | What it does |
-|---|---|
-| `/pstack:setup-pstack` | One-time setup: choose models and reasoning budget. Saves them to `~/.claude/rules/pstack-models.md`. Optional; the recorded runs here used the defaults. |
-| `/pstack:poteto-mode <task>` | The main entry point. Reads the task, picks one of 22 playbooks (bug fix, feature, refactoring, perf, ...) and follows its steps. |
-| `/pstack:swarm <task>` | Splits the work across parallel workers that report PASS, ISSUES or BLOCKED with evidence. |
-| `/pstack:poteto-help <question>` | Asks which pstack skill or playbook fits your task. |
-| `/pstack:tdd`, `/pstack:why`, `/pstack:how`, ... | Single skills you can call directly. Type `/pstack:` to see the full list. |
+```text
+> /pstack:setup-pstack
+  # one-time setup: choose models and reasoning budget
+  # saved to ~/.claude/rules/pstack-models.md (optional; the recorded runs used the defaults)
+
+> /pstack:poteto-mode <task>
+  # the main entry point: reads the task, picks one of 22 playbooks
+  # (bug fix, feature, refactoring, perf, ...) and follows its steps
+
+> /pstack:swarm <task>
+  # splits the work across parallel workers that report PASS, ISSUES or BLOCKED with evidence
+
+> /pstack:poteto-help <question>
+  # asks which pstack skill or playbook fits your task
+
+> /pstack:tdd   /pstack:why   /pstack:how   ...
+  # single skills you can call directly; type /pstack: to see the full list
+```
 
 For example:
 
 ```text
-/pstack:poteto-mode the March interest report is wrong. Reproduce it first, then fix and verify.
+> /pstack:poteto-mode the March interest report is wrong. Reproduce it first, then fix and verify.
 ```
 
 Without a script, from a terminal:
